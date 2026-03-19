@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: aegis_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: aegis_admin
+      POSTGRES_PASSWORD: super_secret_password
+      POSTGRES_DB: mlflow_tracking_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - aegis_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U aegis_admin -d mlflow_tracking_db" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.11.3
+    container_name: aegis_mlflow
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "5000:5000"
+    environment:
+      - MLFLOW_BACKEND_STORE_URI=postgresql://aegis_admin:super_secret_password@postgres:5432/mlflow_tracking_db
+      - MLFLOW_DEFAULT_ARTIFACT_ROOT=/mlflow/artifacts
+    command: >
+      mlflow server --backend-store-uri postgresql://aegis_admin:super_secret_password@postgres:5432/mlflow_tracking_db --default-artifact-root /mlflow/artifacts --host 0.0.0.0 --port 5000
+    volumes:
+      - aegis_mlflow_artifacts:/mlflow/artifacts
+
+volumes:
+  aegis_pg_data:
+  aegis_mlflow_artifacts:
