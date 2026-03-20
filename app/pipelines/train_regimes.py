@@ -73,7 +73,7 @@ class RegimeTrainingPipeline:
         X = self._prepare_features(df_raw)
 
         # Aponta o cliente MLflow para o servidor Dockerizado
-        tracking_uri = "http://localhost:5000"
+        tracking_uri = os.getenv("MLFLOW_TRACKING_URI", "http://localhost:5000")
         mlflow.set_tracking_uri(tracking_uri)
         logger.info(f"Conectado ao Tracking Server remoto: {tracking_uri}")
 

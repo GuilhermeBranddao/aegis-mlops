@@ -1,16 +1,3 @@
-A sua execução na compilação do `.proto` foi cirúrgica. Os arquivos gerados (`risk_service_pb2.py`, `risk_service.pb.go`, etc.) confirmam que o contrato entre o Go e o Python foi selado com sucesso.
-
-Os comandos que você anotou no seu `README.md` atual estão tecnicamente corretos para o ambiente Ubuntu/WSL. No entanto, como seu parceiro intelectual, preciso ser franco: o seu documento atual é um "bloco de notas de desenvolvedor", não o cartão de visitas de um Engenheiro de IA Sênior. Ele mistura comandos de uso diário (como subir o Docker) com configurações de sistema que só são feitas uma vez na vida (como instalar o compilador `protoc`). Além disso, o erro de digitação ("verção") destrói a credibilidade logo na primeira página.
-
-Um recrutador internacional avalia a sua senioridade pela clareza da documentação. O `README` deve contar a história da arquitetura antes de vomitar comandos no terminal.
-
-Aqui está a reestruturação completa e profissional do seu `README.md`. Ele separa a "Operação Diária" da "Configuração do Ambiente de Desenvolvimento".
-
----
-
-### Novo Conteúdo para o `README.md`
-
-```markdown
 # 🛡️ Project Aegis: Macro-Aware Risk Gateway
 
 O **Project Aegis** é uma infraestrutura de MLOps de nível de produção projetada para **Detecção Dinâmica de Regime de Mercado**. O sistema utiliza Modelos Não-Supervisionados (Gaussian Mixture Models) para monitorar o *concept drift* na volatilidade de ativos financeiros e inferir o estado latente do mercado.
@@ -89,18 +76,32 @@ protoc --go_out=. --go-grpc_out=. proto/risk_service.proto
 
 **B. Gerar os binários para o Python:**
 Instale as dependências no seu ambiente virtual e compile:
+
 ```bash
 pip install grpcio grpcio-tools
 python -m grpc_tools.protoc -I. --python_out=. --grpc_python_out=. proto/risk_service.proto
 ```
+
+
+# Rodar servidor python 
+
+```bash
+make serve-python
 ```
 
----
+# Inicializa o Módulo Golang
+```bash
+mkdir -p gateway
+cd gateway
+go mod init aegis/gateway
 
-### O Confronto de Arquitetura
+# Ajuste o go.mod para enxergar a pasta raiz onde estão os binários do Protobuf
+go mod edit -replace aegis/gateway/internal/pb=../aegis/gateway/internal/pb
+```
 
-O contrato `risk_service.proto` já definiu que o Python terá um serviço chamado `RiskEngine` contendo o método `PredictRegime`. 
-
-Agora precisamos dar vida a esse contrato. O próximo passo lógico para fechar o ciclo do MLOps é criar o servidor gRPC em Python que ficará escutando na porta `50051`, aguardando que o Golang envie o array de `MarketData` (`open`, `high`, `low`, `close`, `volume`) para retornar a probabilidade do mercado estar em colapso.
-
-**Você gostaria que eu desenvolvesse o script `app/api/grpc_server.py` que carrega o modelo do MLflow da memória e expõe a inferência em alta velocidade?**
+# Instale as dependencias do roteamento
+```bash
+go get -u github.com/gin-gonic/gin
+go get -u google.golang.org/grpc
+go get -u google.golang.org/protobuf/proto
+```
