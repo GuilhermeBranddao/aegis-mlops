@@ -28,3 +28,7 @@ clean: ## Limpa caches do Python e artefatos temporários
 	@echo "Limpando arquivos temporários..."
 	find . -type d -name "__pycache__" -exec rm -rf {} +
 	find . -type f -name "*.pyc" -delete
+
+test: ## Roda a suíte de testes unitários com pytest
+	@echo "Rodando testes de unidade..."
+	$(PYTHON_CMD) -m pytest tests/ -v -s

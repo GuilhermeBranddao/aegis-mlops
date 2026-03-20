@@ -1,0 +1,45 @@
+syntax = "proto3";
+
+// O pacote lógico do serviço
+package aegis.risk;
+
+// Define o caminho onde o código Golang gerado será salvo
+option go_package = "aegis/gateway/internal/pb";
+
+// ---------------------------------------------------------
+// O Serviço de Inferência (Rodará em Python, Consumido pelo Go)
+// ---------------------------------------------------------
+service RiskEngine {
+  // Recebe uma janela de cotações e devolve a probabilidade do regime de mercado
+  rpc PredictRegime (RegimeRequest) returns (RegimeResponse);
+}
+
+// ---------------------------------------------------------
+// Mensagens de Dados (O Contrato Estrito)
+// ---------------------------------------------------------
+
+message RegimeRequest {
+  string ticker = 1;
+  // O Go envia a janela de dados brutos (OHLCV). 
+  // O Python deve ser stateless (não faz I/O no banco durante a inferência).
+  repeated MarketData ohlcv_window = 2; 
+}
+
+message MarketData {
+  double open = 1;
+  double high = 2;
+  double low = 3;
+  double close = 4;
+  double volume = 5;
+}
+
+message RegimeResponse {
+  // Identificador do regime (ex: 0 para Bull Market, 1 para Crash/Bear Market)
+  int32 regime_id = 1;
+  
+  // Mapa de probabilidades (ex: {0: 0.15, 1: 0.85})
+  map<int32, double> probabilities = 2;
+  
+  // Flag booleana caso o modelo detecte uma anomalia extrema (Isolation Forest futuro)
+  bool is_anomaly = 3;
+}

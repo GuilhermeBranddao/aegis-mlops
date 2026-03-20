@@ -9,7 +9,7 @@ import logging
 from datetime import datetime 
 
 # Simulando a importação das suas classes estruturadas anteriormente
-from app.domain.market_schemas import MarketDataSeries
+from app.domain.market_schemas import MarketDataSeries, MarketDataSource
 from app.infrastructure.yfinance_client import YFinanceAdapter
 
 logger = logging.getLogger(__name__)
@@ -73,8 +73,8 @@ class RegimeTrainingPipeline:
         X = self._prepare_features(df_raw)
 
         # Aponta o cliente MLflow para o servidor Dockerizado
-        trackin_uri = "http://localhost:5000"
-        mlflow.set_tracking_uri(trackin_uri)
+        tracking_uri = "http://localhost:5000"
+        mlflow.set_tracking_uri(tracking_uri)
         logger.info(f"Conectado ao Tracking Server remoto: {tracking_uri}")
 
         # 3. Configuração do MLflow
@@ -126,7 +126,7 @@ class RegimeTrainingPipeline:
             # Salva o modelo completo serializado
             mlflow.sklearn.log_model(
                 sk_model=gmm, 
-                artifact_path="gmm_model",
+                artifact_path="gmm_model", # Mantemos por retrocompatibilidade temporária
                 registered_model_name=f"RegimeDetector_{self.ticker}"
             )
 

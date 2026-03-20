@@ -4,6 +4,7 @@ from datetime import date
 import yfinance as yf
 import pandas as pd
 from pydantic import BaseModel, Field, field_validator, ValidationError
+from app.domain.market_schemas import MarketDataSource, MarketDataSeries, MarketDataPoint
 import logging
 
 # Configuração de log profissional
