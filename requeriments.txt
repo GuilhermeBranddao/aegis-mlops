@@ -5,3 +5,5 @@ mlflow
 yfinance 
 pydantic
 pytest
+grpcio 
+grpcio-tools

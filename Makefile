@@ -32,3 +32,11 @@ clean: ## Limpa caches do Python e artefatos temporários
 test: ## Roda a suíte de testes unitários com pytest
 	@echo "Rodando testes de unidade..."
 	$(PYTHON_CMD) -m pytest tests/ -v -s
+
+serve-python: ## Sobe o servidor gRPC de inferência do modelo
+	@echo "Iniciando servidor gRPC em Python..."
+	$(PYTHON_CMD) -m app.api.grpc_server
+
+serve-go: ## Sobe o API Gateway em Golang
+	@echo "Iniciando API Gateway (Golang)..."
+	cd gateway && go run main.go
